@@ -46,7 +46,9 @@ function createWindow() {
 }
 
 function createTray() {
-  const iconPath = join(__dirname, '../../build/icon.ico')
+  const iconPath = app.isPackaged
+    ? join(process.resourcesPath, 'icon.ico')
+    : join(__dirname, '../../build/icon.ico')
   try {
     tray = new Tray(iconPath)
   } catch (err) {

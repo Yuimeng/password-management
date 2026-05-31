@@ -35,6 +35,10 @@
       {
         "from": "src/main/native-host.py",
         "to": "native-host.py"
+      },
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
       }
     ],
     "win": {
