@@ -14,6 +14,7 @@ let apiServer: ReturnType<typeof createServer> | null = null
 let quickPanel: QuickPanelManager
 let sync: SyncManager
 let tray: Tray | null = null
+let isQuitting = false
 
 function showOrCreateWindow() {
   const wins = BrowserWindow.getAllWindows()
@@ -37,6 +38,13 @@ function createWindow() {
   })
 
   win.removeMenu()
+
+  win.on('close', (e) => {
+    if (!isQuitting) {
+      e.preventDefault()
+      win.hide()
+    }
+  })
 
   if (process.env.ELECTRON_RENDERER_URL) {
     win.loadURL(process.env.ELECTRON_RENDERER_URL)
@@ -67,6 +75,7 @@ function createTray() {
     {
       label: '退出',
       click: () => {
+        isQuitting = true
         tray?.destroy()
         app.quit()
       }
@@ -166,10 +175,11 @@ app.on('window-all-closed', () => {
   globalShortcut.unregisterAll()
   apiServer?.close()
   db?.close()
-  if (process.platform !== 'darwin') app.quit()
+  app.quit()
 })
 
 app.on('before-quit', () => {
+  isQuitting = true
   tray?.destroy()
 })
 
