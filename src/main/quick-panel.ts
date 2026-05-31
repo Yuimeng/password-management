@@ -81,6 +81,14 @@ export class QuickPanelManager {
     }
   }
 
+  destroy(): void {
+    if (this.window) {
+      this.window.destroy()
+      this.window = null
+    }
+    this.previousForegroundWindow = null
+  }
+
   isVisible(): boolean {
     return this.window?.isVisible() ?? false
   }

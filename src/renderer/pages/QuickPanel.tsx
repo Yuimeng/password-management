@@ -13,7 +13,11 @@ export default function QuickPanel() {
       setEntries(entries)
       setQuery('')
       setSelectedIndex(0)
-    }).catch(console.error)
+    }).catch(() => {
+      setEntries([])
+      setQuery('')
+      setSelectedIndex(0)
+    })
   }, [])
 
   useEffect(() => {

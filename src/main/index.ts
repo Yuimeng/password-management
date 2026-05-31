@@ -151,11 +151,8 @@ app.whenReady().then(() => {
     if (!status.initialized) return
 
     if (!status.unlocked) {
-      const wins = BrowserWindow.getAllWindows()
-      if (wins.length > 0) {
-        wins[0].show()
-        wins[0].focus()
-      }
+      quickPanel.destroy()
+      showOrCreateWindow()
       return
     }
 

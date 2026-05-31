@@ -17,6 +17,7 @@ export function registerIpcHandlers(vault: VaultManager, quickPanel: QuickPanelM
 
   ipcMain.handle(IPC.VAULT_LOCK, async () => {
     vault.lock()
+    quickPanel.destroy()
   })
 
   ipcMain.handle(IPC.VAULT_STATUS, async () => {
