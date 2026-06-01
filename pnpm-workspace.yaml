@@ -5,3 +5,15 @@ allowBuilds:
   electron-winstaller: true
   esbuild: true
   sharp: true
+
+ignoredBuiltDependencies:
+  - electron
+  - electron-winstaller
+
+onlyBuiltDependencies:
+  - argon2
+  - better-sqlite3
+  - electron
+  - electron-winstaller
+  - esbuild
+  - sharp

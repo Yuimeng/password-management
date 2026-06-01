@@ -1,7 +1,8 @@
+import Database from 'better-sqlite3'
 import { DatabaseManager } from './database'
 import { createClient, WebDAVClient } from 'webdav'
 import fs from 'fs'
-import type { SyncConfig, SyncStatus, SyncResult } from '../shared/types'
+import type { SyncConfig, SyncStatus, SyncResult, VaultEntryRow } from '../shared/types'
 
 export class SyncManager {
   private db: DatabaseManager
@@ -113,36 +114,36 @@ export class SyncManager {
     try {
       const remotePath = '/password-manager/vault.db'
 
-      // Check if remote file exists
       const exists = await this.client.exists(remotePath)
       if (!exists) {
         return { success: false, error: 'No cloud backup found' }
       }
 
-      // Download to temp file
       const tempPath = this.dbPath + '.temp'
       const remoteBuffer = await this.client.getFileContents(remotePath)
       fs.writeFileSync(tempPath, remoteBuffer)
 
-      // Compare timestamps
-      const localTimestamp = this.getLocalMaxTimestamp()
-      const cloudTimestamp = this.getCloudMaxTimestamp(tempPath)
-
-      if (cloudTimestamp > localTimestamp) {
-        // Cloud is newer, replace local
-        fs.copyFileSync(tempPath, this.dbPath)
+      // Open temp database to read cloud data
+      let tempDb: Database.Database
+      try {
+        tempDb = new Database(tempPath, { readonly: true })
+      } catch {
         fs.unlinkSync(tempPath)
-        this.db.setConfig('sync_last_timestamp', Date.now().toString())
-        return { success: true }
-      } else if (localTimestamp > cloudTimestamp) {
-        // Local is newer
-        fs.unlinkSync(tempPath)
-        return { success: false, error: 'Local data is newer than cloud' }
-      } else {
-        // Same
-        fs.unlinkSync(tempPath)
-        return { success: true }
+        return { success: false, error: 'Failed to read cloud backup' }
       }
+
+      const cloudEntries = tempDb.prepare('SELECT * FROM vault_entries').all() as VaultEntryRow[]
+      const cloudConfigs = tempDb.prepare('SELECT * FROM crypto_config').all() as { key: string; value: string }[]
+      tempDb.close()
+
+      if (cloudEntries.length === 0) {
+        fs.unlinkSync(tempPath)
+        return { success: false, error: 'Cloud backup is empty' }
+      }
+
+      this.replaceLocalWithCloud(cloudEntries, cloudConfigs)
+      fs.unlinkSync(tempPath)
+      return { success: true }
     } catch (error) {
       return {
         success: false,
@@ -151,17 +152,20 @@ export class SyncManager {
     }
   }
 
-  private getLocalMaxTimestamp(): number {
-    const entries = this.db.getAllEntries()
-    if (entries.length === 0) return 0
-    return Math.max(...entries.map(e => e.updated_at))
-  }
-
-  private getCloudMaxTimestamp(dbPath: string): number {
-    // This would require opening the temp database
-    // For simplicity, return 0 to always prefer local
-    // In production, implement proper comparison
-    return 0
+  private replaceLocalWithCloud(entries: VaultEntryRow[], configs: { key: string; value: string }[]): void {
+    this.db.raw().exec('DELETE FROM vault_entries')
+    const stmt = this.db.raw().prepare(
+      'INSERT INTO vault_entries (id, title, username, password, url, notes, nonce, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    )
+    for (const entry of entries) {
+      stmt.run(entry.id, entry.title, entry.username, entry.password, entry.url, entry.notes, entry.nonce, entry.created_at, entry.updated_at)
+    }
+    for (const config of configs) {
+      // Don't overwrite crypto config — the current derivedKey depends on the local salt
+      if (config.key === 'salt' || config.key === 'password_hash') continue
+      this.db.setConfig(config.key, config.value)
+    }
+    this.db.setConfig('sync_last_timestamp', Date.now().toString())
   }
 
   async exportJson(exportPath: string): Promise<SyncResult> {

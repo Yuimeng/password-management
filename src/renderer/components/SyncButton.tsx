@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { api } from '../lib/api'
 import SyncDialog from './SyncDialog'
 
-export default function SyncButton() {
+export default function SyncButton({ onSyncComplete }: { onSyncComplete?: () => void }) {
   const [showDialog, setShowDialog] = useState(false)
   const [syncing, setSyncing] = useState(false)
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle')
@@ -59,7 +59,7 @@ export default function SyncButton() {
       </button>
 
       {showDialog && (
-        <SyncDialog onClose={() => setShowDialog(false)} />
+        <SyncDialog onClose={() => setShowDialog(false)} onSyncComplete={onSyncComplete} />
       )}
     </>
   )

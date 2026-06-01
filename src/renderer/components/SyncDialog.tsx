@@ -4,9 +4,10 @@ import SyncConfigForm from './SyncConfigForm'
 
 interface SyncDialogProps {
   onClose: () => void
+  onSyncComplete?: () => void
 }
 
-export default function SyncDialog({ onClose }: SyncDialogProps) {
+export default function SyncDialog({ onClose, onSyncComplete }: SyncDialogProps) {
   const [configured, setConfigured] = useState(false)
   const [lastSync, setLastSync] = useState<number | undefined>()
   const [showConfig, setShowConfig] = useState(false)
@@ -34,6 +35,7 @@ export default function SyncDialog({ onClose }: SyncDialogProps) {
       const result = await api.syncUpload()
       if (result.success) {
         setMessage('Upload successful')
+        onSyncComplete?.()
         checkStatus()
       } else {
         setMessage(`Upload failed: ${result.error}`)
@@ -53,6 +55,7 @@ export default function SyncDialog({ onClose }: SyncDialogProps) {
       const result = await api.syncDownload()
       if (result.success) {
         setMessage('Download successful')
+        onSyncComplete?.()
         checkStatus()
       } else {
         setMessage(`Download failed: ${result.error}`)
