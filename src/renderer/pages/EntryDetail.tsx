@@ -1,9 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import type { VaultEntry, VaultEntryInput } from '../../../shared/types'
+import { Button } from '../components/ui/button'
+import { Input } from '../components/ui/input'
+import { Label } from '../components/ui/label'
+import { Textarea } from '../components/ui/textarea'
 
 export default function EntryDetail() {
+  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const isNew = !id || id === 'new'
@@ -45,7 +51,7 @@ export default function EntryDetail() {
 
   const handleSave = async () => {
     if (!form.title || !form.username || !form.password) {
-      setError('Title, username, and password are required')
+      setError(t('entry.requiredFields'))
       return
     }
 
@@ -60,7 +66,7 @@ export default function EntryDetail() {
       }
       navigate('/')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save')
+      setError(err instanceof Error ? err.message : t('app.error'))
     } finally {
       setSaving(false)
     }
@@ -68,7 +74,7 @@ export default function EntryDetail() {
 
   const handleDelete = async () => {
     if (!id) return
-    if (!confirm('Are you sure you want to delete this entry?')) return
+    if (!confirm(t('entry.deleteConfirm'))) return
 
     await api.entryDelete(id)
     navigate('/')
@@ -80,122 +86,122 @@ export default function EntryDetail() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-900 text-white">
-        Loading...
+      <div className="flex items-center justify-center h-screen bg-background text-foreground">
+        {t('app.loading')}
       </div>
     )
   }
 
   return (
-    <div className="h-screen flex flex-col bg-gray-900">
+    <div className="h-screen flex flex-col bg-background">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-800">
-        <button
+      <div className="flex items-center justify-between p-4 border-b border-border">
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => navigate('/')}
-          className="text-gray-400 hover:text-white"
         >
-          ← Back
-        </button>
-        <h1 className="text-xl font-bold text-white">
-          {isNew ? 'New Entry' : 'Edit Entry'}
+          {t('entry.back')}
+        </Button>
+        <h1 className="text-xl font-bold text-foreground">
+          {isNew ? t('entry.newEntry') : t('entry.editEntry')}
         </h1>
         <div className="flex gap-2">
           {!isNew && (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={handleDelete}
-              className="px-3 py-1.5 text-sm text-red-400 hover:text-red-300 hover:bg-gray-800 rounded-md"
+              className="text-destructive hover:text-destructive"
             >
-              Delete
-            </button>
+              {t('entry.delete')}
+            </Button>
           )}
-          <button
+          <Button
+            size="sm"
             onClick={handleSave}
             disabled={saving}
-            className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
           >
-            {saving ? 'Saving...' : 'Save'}
-          </button>
+            {saving ? t('entry.saving') : t('entry.save')}
+          </Button>
         </div>
       </div>
 
       {/* Form */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {error && (
-          <p className="text-red-400 text-sm">{error}</p>
+          <p className="text-destructive text-sm">{error}</p>
         )}
 
-        <div>
-          <label className="block text-sm text-gray-400 mb-1">Title</label>
-          <input
+        <div className="space-y-2">
+          <Label>{t('entry.title')}</Label>
+          <Input
             type="text"
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
-            className="w-full px-4 py-2.5 bg-gray-800 text-white rounded-md border border-gray-700 focus:outline-none focus:border-blue-500"
-            placeholder="e.g., GitHub"
+            placeholder={t('entry.placeholders.title')}
           />
         </div>
 
-        <div>
-          <label className="block text-sm text-gray-400 mb-1">Username</label>
-          <input
+        <div className="space-y-2">
+          <Label>{t('entry.username')}</Label>
+          <Input
             type="text"
             value={form.username}
             onChange={(e) => setForm({ ...form, username: e.target.value })}
-            className="w-full px-4 py-2.5 bg-gray-800 text-white rounded-md border border-gray-700 focus:outline-none focus:border-blue-500"
-            placeholder="e.g., user@example.com"
+            placeholder={t('entry.placeholders.username')}
           />
         </div>
 
-        <div>
-          <label className="block text-sm text-gray-400 mb-1">Password</label>
+        <div className="space-y-2">
+          <Label>{t('entry.password')}</Label>
           <div className="flex gap-2">
-            <input
+            <Input
               type={showPassword ? 'text' : 'password'}
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className="flex-1 px-4 py-2.5 bg-gray-800 text-white rounded-md border border-gray-700 focus:outline-none focus:border-blue-500"
-              placeholder="Enter password"
+              placeholder={t('entry.placeholders.password')}
             />
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setShowPassword(!showPassword)}
-              className="px-3 py-2.5 bg-gray-700 text-gray-300 rounded-md hover:bg-gray-600"
             >
-              {showPassword ? 'Hide' : 'Show'}
-            </button>
-            <button
+              {showPassword ? t('entry.hide') : t('entry.show')}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={handleCopyPassword}
-              className="px-3 py-2.5 bg-gray-700 text-gray-300 rounded-md hover:bg-gray-600"
             >
-              Copy
-            </button>
+              {t('entry.copy')}
+            </Button>
           </div>
         </div>
 
-        <div>
-          <label className="block text-sm text-gray-400 mb-1">URL</label>
-          <input
+        <div className="space-y-2">
+          <Label>{t('entry.url')}</Label>
+          <Input
             type="text"
             value={form.url}
             onChange={(e) => setForm({ ...form, url: e.target.value })}
-            className="w-full px-4 py-2.5 bg-gray-800 text-white rounded-md border border-gray-700 focus:outline-none focus:border-blue-500"
-            placeholder="e.g., https://github.com"
+            placeholder={t('entry.placeholders.url')}
           />
         </div>
 
-        <div>
-          <label className="block text-sm text-gray-400 mb-1">Notes</label>
-          <textarea
+        <div className="space-y-2">
+          <Label>{t('entry.notes')}</Label>
+          <Textarea
             value={form.notes}
             onChange={(e) => setForm({ ...form, notes: e.target.value })}
-            className="w-full px-4 py-2.5 bg-gray-800 text-white rounded-md border border-gray-700 focus:outline-none focus:border-blue-500 h-24 resize-none"
-            placeholder="Optional notes"
+            placeholder={t('entry.placeholders.notes')}
           />
         </div>
 
         {entry && (
-          <div className="text-xs text-gray-500 pt-4 border-t border-gray-800">
-            <p>Created: {new Date(entry.createdAt).toLocaleString()}</p>
-            <p>Updated: {new Date(entry.updatedAt).toLocaleString()}</p>
+          <div className="text-xs text-muted-foreground pt-4 border-t border-border">
+            <p>{t('entry.created')}: {new Date(entry.createdAt).toLocaleString()}</p>
+            <p>{t('entry.updated')}: {new Date(entry.updatedAt).toLocaleString()}</p>
           </div>
         )}
       </div>
