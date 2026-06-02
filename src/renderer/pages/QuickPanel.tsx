@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { VaultEntry } from '../../shared/types'
 
 export default function QuickPanel() {
+  const { t } = useTranslation()
   const [entries, setEntries] = useState<VaultEntry[]>([])
   const [query, setQuery] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
@@ -84,14 +86,14 @@ export default function QuickPanel() {
         ref={inputRef}
         type="text"
         className="quick-panel-search"
-        placeholder="Search entries..."
+        placeholder={t('quickPanel.searchPlaceholder')}
         value={query}
         onChange={e => setQuery(e.target.value)}
         onKeyDown={handleKeyDown}
       />
       <div className="quick-panel-list" ref={listRef}>
         {filtered.length === 0 ? (
-          <div className="quick-panel-empty">No matching entries</div>
+          <div className="quick-panel-empty">{t('quickPanel.noResults')}</div>
         ) : (
           filtered.map((entry, index) => (
             <div
@@ -108,14 +110,14 @@ export default function QuickPanel() {
               <div className="quick-panel-item-actions">
                 <button
                   className="quick-panel-icon-btn"
-                  title="Fill username"
+                  title={t('quickPanel.fillUsername')}
                   onClick={e => { e.stopPropagation(); fillUsername(entry.id) }}
                 >
                   👤
                 </button>
                 <button
                   className="quick-panel-icon-btn"
-                  title="Fill password"
+                  title={t('quickPanel.fillPassword')}
                   onClick={e => { e.stopPropagation(); fillPassword(entry.id) }}
                 >
                   🔑
