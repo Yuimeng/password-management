@@ -1,11 +1,15 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import type { VaultEntry } from '../../../shared/types'
 import EntryCard from '../components/EntryCard'
 import SyncButton from '../components/SyncButton'
+import { Button } from '../components/ui/button'
+import { Input } from '../components/ui/input'
 
 export default function VaultList() {
+  const { t } = useTranslation()
   const [entries, setEntries] = useState<VaultEntry[]>([])
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
@@ -38,45 +42,46 @@ export default function VaultList() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-gray-900">
+    <div className="h-screen flex flex-col bg-background">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-800">
-        <h1 className="text-xl font-bold text-white">Vault</h1>
+      <div className="flex items-center justify-between p-4 border-b border-border">
+        <h1 className="text-xl font-bold text-foreground">{t('vault.title')}</h1>
         <div className="flex items-center gap-2">
           <SyncButton onSyncComplete={loadEntries} />
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => navigate('/settings')}
-            className="px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-800 rounded-md"
           >
-            Settings
-          </button>
-          <button
+            {t('vault.settings')}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={handleLock}
-            className="px-3 py-1.5 text-sm text-gray-400 hover:text-white hover:bg-gray-800 rounded-md"
           >
-            Lock
-          </button>
+            {t('vault.lock')}
+          </Button>
         </div>
       </div>
 
       {/* Search */}
       <div className="p-4">
-        <input
+        <Input
           type="text"
-          placeholder="Search entries..."
+          placeholder={t('vault.searchPlaceholder')}
           value={query}
           onChange={(e) => handleSearch(e.target.value)}
-          className="w-full px-4 py-2.5 bg-gray-800 text-white rounded-md border border-gray-700 focus:outline-none focus:border-blue-500"
         />
       </div>
 
       {/* Entry list */}
       <div className="flex-1 overflow-y-auto px-4 pb-4">
         {loading ? (
-          <div className="text-gray-400 text-center mt-8">Loading...</div>
+          <div className="text-muted-foreground text-center mt-8">{t('app.loading')}</div>
         ) : entries.length === 0 ? (
-          <div className="text-gray-400 text-center mt-8">
-            {query ? 'No entries found' : 'No entries yet. Add your first password!'}
+          <div className="text-muted-foreground text-center mt-8">
+            {query ? t('vault.noResults') : t('vault.noEntries')}
           </div>
         ) : (
           <div className="space-y-2">
@@ -88,13 +93,13 @@ export default function VaultList() {
       </div>
 
       {/* Add button */}
-      <div className="p-4 border-t border-gray-800">
-        <button
+      <div className="p-4 border-t border-border">
+        <Button
           onClick={() => navigate('/entry/new')}
-          className="w-full py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+          className="w-full"
         >
-          + Add Entry
-        </button>
+          {t('vault.addEntry')}
+        </Button>
       </div>
     </div>
   )
