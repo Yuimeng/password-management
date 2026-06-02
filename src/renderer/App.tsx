@@ -1,6 +1,8 @@
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { api } from './lib/api'
+import { ThemeProvider } from './contexts/ThemeContext'
+import { useTranslation } from 'react-i18next'
 import Unlock from './pages/Unlock'
 import VaultList from './pages/VaultList'
 import EntryDetail from './pages/EntryDetail'
@@ -10,6 +12,7 @@ import QuickPanel from './pages/QuickPanel'
 export default function App() {
   const [status, setStatus] = useState<{ initialized: boolean; unlocked: boolean } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const { t } = useTranslation()
 
   useEffect(() => {
     console.log('App mounted, checking API...')
@@ -33,37 +36,27 @@ export default function App() {
 
   if (error) {
     return (
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: '100vh',
-        backgroundColor: '#111827',
-        color: 'white'
-      }}>
-        <div style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '16px' }}>Error</h1>
-          <p style={{ color: '#f87171' }}>{error}</p>
+      <ThemeProvider>
+        <div className="flex items-center justify-center h-screen bg-background text-foreground">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold mb-4">{t('app.error')}</h1>
+            <p className="text-destructive">{error}</p>
+          </div>
         </div>
-      </div>
+      </ThemeProvider>
     )
   }
 
   if (!status) {
     return (
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: '100vh',
-        backgroundColor: '#111827',
-        color: 'white'
-      }}>
-        <div style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '16px' }}>Loading...</h1>
-          <p style={{ color: '#9ca3af' }}>Connecting to vault...</p>
+      <ThemeProvider>
+        <div className="flex items-center justify-center h-screen bg-background text-foreground">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold mb-4">{t('app.loading')}</h1>
+            <p className="text-muted-foreground">{t('app.connecting')}</p>
+          </div>
         </div>
-      </div>
+      </ThemeProvider>
     )
   }
 
@@ -74,15 +67,17 @@ export default function App() {
   }
 
   return (
-    <HashRouter>
-      <Routes>
-        <Route path="/quick-panel" element={<QuickPanel />} />
-        <Route path="/" element={<VaultList />} />
-        <Route path="/entry/:id" element={<EntryDetail />} />
-        <Route path="/entry/new" element={<EntryDetail />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="*" element={<Navigate to="/" />} />
-      </Routes>
-    </HashRouter>
+    <ThemeProvider>
+      <HashRouter>
+        <Routes>
+          <Route path="/quick-panel" element={<QuickPanel />} />
+          <Route path="/" element={<VaultList />} />
+          <Route path="/entry/:id" element={<EntryDetail />} />
+          <Route path="/entry/new" element={<EntryDetail />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </HashRouter>
+    </ThemeProvider>
   )
 }
