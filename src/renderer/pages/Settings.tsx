@@ -1,9 +1,24 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { useTheme } from '../contexts/ThemeContext'
+import { Button } from '../components/ui/button'
+import { Input } from '../components/ui/input'
+import { Label } from '../components/ui/label'
+import { Switch } from '../components/ui/switch'
+import { Select } from '../components/ui/select'
+import { Separator } from '../components/ui/separator'
+
+const languageOptions = [
+  { value: 'zh-CN', label: '中文' },
+  { value: 'en-US', label: 'English' }
+]
 
 export default function Settings() {
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
+  const { theme, toggleTheme } = useTheme()
   const [oldPassword, setOldPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -32,12 +47,12 @@ export default function Settings() {
     setSuccess('')
 
     if (newPassword.length < 8) {
-      setError('New password must be at least 8 characters')
+      setError(t('settings.passwordMinLength'))
       return
     }
 
     if (newPassword !== confirmPassword) {
-      setError('New passwords do not match')
+      setError(t('settings.passwordMismatch'))
       return
     }
 
@@ -46,114 +61,156 @@ export default function Settings() {
     try {
       const result = await api.settingsChangeMasterPassword(oldPassword, newPassword)
       if (result) {
-        setSuccess('Master password changed successfully')
+        setSuccess(t('settings.passwordChanged'))
         setOldPassword('')
         setNewPassword('')
         setConfirmPassword('')
       } else {
-        setError('Incorrect current master password')
+        setError(t('settings.incorrectCurrentPassword'))
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to change password')
+      setError(err instanceof Error ? err.message : t('app.error'))
     } finally {
       setLoading(false)
     }
   }
 
+  const handleLanguageChange = (lang: string) => {
+    i18n.changeLanguage(lang)
+    localStorage.setItem('language', lang)
+  }
+
   return (
-    <div className="h-screen flex flex-col bg-gray-900">
+    <div className="h-screen flex flex-col bg-background">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-800">
-        <button
+      <div className="flex items-center justify-between p-4 border-b border-border">
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => navigate('/')}
-          className="text-gray-400 hover:text-white"
         >
-          ← Back
-        </button>
-        <h1 className="text-xl font-bold text-white">Settings</h1>
+          {t('settings.back')}
+        </Button>
+        <h1 className="text-xl font-bold text-foreground">{t('settings.title')}</h1>
         <div className="w-10"></div>
       </div>
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-4">
-        <div className="max-w-md mx-auto">
-          <h2 className="text-lg font-semibold text-white mb-4">Change Master Password</h2>
+        <div className="max-w-md mx-auto space-y-6">
+          {/* Change Password */}
+          <div>
+            <h2 className="text-lg font-semibold text-foreground mb-4">{t('settings.changePassword')}</h2>
 
-          <form onSubmit={handleChangePassword} className="space-y-4">
-            <div>
-              <label className="block text-sm text-gray-400 mb-1">Current Password</label>
-              <input
-                type="password"
-                value={oldPassword}
-                onChange={(e) => setOldPassword(e.target.value)}
-                className="w-full px-4 py-2.5 bg-gray-800 text-white rounded-md border border-gray-700 focus:outline-none focus:border-blue-500"
-                autoFocus
+            <form onSubmit={handleChangePassword} className="space-y-4">
+              <div className="space-y-2">
+                <Label>{t('settings.currentPassword')}</Label>
+                <Input
+                  type="password"
+                  value={oldPassword}
+                  onChange={(e) => setOldPassword(e.target.value)}
+                  autoFocus
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t('settings.newPassword')}</Label>
+                <Input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t('settings.confirmPassword')}</Label>
+                <Input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+              </div>
+
+              {error && (
+                <p className="text-destructive text-sm">{error}</p>
+              )}
+
+              {success && (
+                <p className="text-green-500 text-sm">{success}</p>
+              )}
+
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full"
+              >
+                {loading ? t('settings.changing') : t('settings.changePasswordBtn')}
+              </Button>
+            </form>
+          </div>
+
+          <Separator />
+
+          {/* Appearance */}
+          <div>
+            <h2 className="text-lg font-semibold text-foreground mb-4">{t('settings.appearance')}</h2>
+            <div className="flex items-center justify-between p-4 bg-card rounded-lg border border-border">
+              <Label>{t('settings.darkMode')}</Label>
+              <Switch
+                checked={theme === 'dark'}
+                onCheckedChange={toggleTheme}
               />
             </div>
+          </div>
 
-            <div>
-              <label className="block text-sm text-gray-400 mb-1">New Password</label>
-              <input
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full px-4 py-2.5 bg-gray-800 text-white rounded-md border border-gray-700 focus:outline-none focus:border-blue-500"
-              />
+          <Separator />
+
+          {/* Language */}
+          <div>
+            <h2 className="text-lg font-semibold text-foreground mb-4">{t('settings.language')}</h2>
+            <div className="p-4 bg-card rounded-lg border border-border">
+              <div className="flex items-center justify-between">
+                <Label>{t('settings.languageLabel')}</Label>
+                <Select
+                  value={i18n.language}
+                  onValueChange={handleLanguageChange}
+                  options={languageOptions}
+                />
+              </div>
             </div>
+          </div>
 
-            <div>
-              <label className="block text-sm text-gray-400 mb-1">Confirm New Password</label>
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-4 py-2.5 bg-gray-800 text-white rounded-md border border-gray-700 focus:outline-none focus:border-blue-500"
-              />
-            </div>
+          <Separator />
 
-            {error && (
-              <p className="text-red-400 text-sm">{error}</p>
-            )}
-
-            {success && (
-              <p className="text-green-400 text-sm">{success}</p>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? 'Changing...' : 'Change Password'}
-            </button>
-          </form>
-
-          <div className="mt-8">
-            <h2 className="text-lg font-semibold text-white mb-4">Cloud Sync</h2>
+          {/* Cloud Sync */}
+          <div>
+            <h2 className="text-lg font-semibold text-foreground mb-4">{t('settings.cloudSync')}</h2>
 
             <div className="space-y-4">
-              <div className="p-4 bg-gray-800 rounded-md">
+              <div className="p-4 bg-card rounded-lg border border-border">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-white">Status</span>
-                  <span className={syncStatus.configured ? 'text-green-400' : 'text-gray-400'}>
-                    {syncStatus.configured ? 'Configured' : 'Not configured'}
+                  <span className="text-foreground">{t('settings.syncStatus')}</span>
+                  <span className={syncStatus.configured ? 'text-green-500' : 'text-muted-foreground'}>
+                    {syncStatus.configured ? t('settings.configured') : t('settings.notConfigured')}
                   </span>
                 </div>
 
                 {syncStatus.lastSync && (
-                  <p className="text-sm text-gray-400">
-                    Last synced: {new Date(syncStatus.lastSync).toLocaleString()}
+                  <p className="text-sm text-muted-foreground">
+                    {t('settings.lastSynced')}: {new Date(syncStatus.lastSync).toLocaleString()}
                   </p>
                 )}
               </div>
 
               {syncStatus.configured && (
-                <button
+                <Button
+                  variant="ghost"
+                  size="sm"
                   onClick={handleClearSyncConfig}
-                  className="w-full py-2 text-sm text-red-400 hover:text-red-300"
+                  className="text-destructive hover:text-destructive"
                 >
-                  Clear Sync Configuration
-                </button>
+                  {t('settings.clearSyncConfig')}
+                </Button>
               )}
             </div>
           </div>
