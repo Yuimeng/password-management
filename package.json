@@ -154,10 +154,14 @@
     "@nut-tree-fork/nut-js": "^4.2.6",
     "argon2": "^0.44.0",
     "better-sqlite3": "^12.10.0",
+    "clsx": "^2.1.1",
     "file-uri-to-path": "^2.0.0",
+    "i18next-browser-languagedetector": "^8.2.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
+    "react-i18next": "^17.0.8",
     "react-router-dom": "^7.15.1",
+    "tailwind-merge": "^3.6.0",
     "webdav": "^5.10.0"
   },
   "devDependencies": {
