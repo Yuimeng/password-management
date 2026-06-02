@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
+import { Button } from '../components/ui/button'
+import { Input } from '../components/ui/input'
 
 interface UnlockProps {
   initialized: boolean
@@ -7,6 +10,7 @@ interface UnlockProps {
 }
 
 export default function Unlock({ initialized, onUnlock }: UnlockProps) {
+  const { t } = useTranslation()
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
@@ -20,12 +24,12 @@ export default function Unlock({ initialized, onUnlock }: UnlockProps) {
     try {
       if (!initialized) {
         if (password.length < 8) {
-          setError('Master password must be at least 8 characters')
+          setError(t('unlock.passwordMinLength'))
           setLoading(false)
           return
         }
         if (password !== confirmPassword) {
-          setError('Passwords do not match')
+          setError(t('unlock.passwordMismatch'))
           setLoading(false)
           return
         }
@@ -36,61 +40,59 @@ export default function Unlock({ initialized, onUnlock }: UnlockProps) {
         if (success) {
           onUnlock()
         } else {
-          setError('Incorrect master password')
+          setError(t('unlock.incorrectPassword'))
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred')
+      setError(err instanceof Error ? err.message : t('app.error'))
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="flex items-center justify-center h-screen bg-gray-900">
-      <div className="w-full max-w-sm p-8 bg-gray-800 rounded-lg shadow-lg">
-        <h1 className="text-2xl font-bold text-white text-center mb-2">
-          Password Manager
+    <div className="flex items-center justify-center h-screen bg-background">
+      <div className="w-full max-w-sm p-8 bg-card rounded-lg shadow-lg border border-border">
+        <h1 className="text-2xl font-bold text-card-foreground text-center mb-2">
+          {t('unlock.title')}
         </h1>
-        <p className="text-gray-400 text-center mb-6">
-          {initialized ? 'Enter your master password' : 'Create a master password'}
+        <p className="text-muted-foreground text-center mb-6">
+          {initialized ? t('unlock.enterPassword') : t('unlock.createPassword')}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <input
+            <Input
               type="password"
-              placeholder="Master password"
+              placeholder={t('unlock.passwordPlaceholder')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 bg-gray-700 text-white rounded-md border border-gray-600 focus:outline-none focus:border-blue-500"
               autoFocus
             />
           </div>
 
           {!initialized && (
             <div>
-              <input
+              <Input
                 type="password"
-                placeholder="Confirm master password"
+                placeholder={t('unlock.confirmPlaceholder')}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-700 text-white rounded-md border border-gray-600 focus:outline-none focus:border-blue-500"
               />
             </div>
           )}
 
           {error && (
-            <p className="text-red-400 text-sm">{error}</p>
+            <p className="text-destructive text-sm">{error}</p>
           )}
 
-          <button
+          <Button
             type="submit"
             disabled={loading}
-            className="w-full py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full"
           >
-            {loading ? 'Working...' : initialized ? 'Unlock' : 'Create Vault'}
-          </button>
+            {loading ? t('unlock.working') : initialized ? t('unlock.unlock') : t('unlock.createVault')}
+          </Button>
         </form>
       </div>
     </div>
