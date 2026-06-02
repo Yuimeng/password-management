@@ -1,11 +1,15 @@
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import type { VaultEntry } from '../../../shared/types'
+import { Card } from './ui/card'
+import { Badge } from './ui/badge'
 
 interface EntryCardProps {
   entry: VaultEntry
 }
 
 export default function EntryCard({ entry }: EntryCardProps) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
 
   const domain = entry.url
@@ -15,18 +19,20 @@ export default function EntryCard({ entry }: EntryCardProps) {
   return (
     <button
       onClick={() => navigate(`/entry/${entry.id}`)}
-      className="w-full flex items-center gap-4 p-4 bg-gray-800 hover:bg-gray-750 rounded-lg border border-gray-700 hover:border-gray-600 transition-colors text-left"
+      className="w-full text-left"
     >
-      <div className="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center text-white font-bold text-sm shrink-0">
-        {entry.title.charAt(0).toUpperCase()}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="text-white font-medium truncate">{entry.title}</div>
-        <div className="text-gray-400 text-sm truncate">{entry.username}</div>
-      </div>
-      {domain && (
-        <div className="text-gray-500 text-xs truncate max-w-[120px]">{domain}</div>
-      )}
+      <Card className="flex items-center gap-4 p-4 hover:bg-accent hover:border-accent-foreground/20 transition-colors cursor-pointer">
+        <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground font-bold text-sm shrink-0">
+          {entry.title.charAt(0).toUpperCase()}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="text-card-foreground font-medium truncate">{entry.title}</div>
+          <div className="text-muted-foreground text-sm truncate">{entry.username}</div>
+        </div>
+        {domain && (
+          <Badge variant="secondary" className="truncate max-w-[120px]">{domain}</Badge>
+        )}
+      </Card>
     </button>
   )
 }
