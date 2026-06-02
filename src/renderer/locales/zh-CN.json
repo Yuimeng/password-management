@@ -1,0 +1,91 @@
+{
+  "app": {
+    "title": "密码管理器",
+    "loading": "加载中...",
+    "error": "错误",
+    "connecting": "正在连接密码库..."
+  },
+  "unlock": {
+    "title": "密码管理器",
+    "enterPassword": "输入主密码",
+    "createPassword": "创建主密码",
+    "passwordPlaceholder": "主密码",
+    "confirmPlaceholder": "确认主密码",
+    "unlock": "解锁",
+    "createVault": "创建库",
+    "working": "处理中...",
+    "passwordMinLength": "主密码至少需要8个字符",
+    "passwordMismatch": "两次密码不一致",
+    "incorrectPassword": "主密码错误"
+  },
+  "vault": {
+    "title": "密码库",
+    "searchPlaceholder": "搜索条目...",
+    "noEntries": "还没有条目，添加你的第一个密码！",
+    "noResults": "未找到匹配条目",
+    "addEntry": "+ 添加条目",
+    "settings": "设置",
+    "lock": "锁定"
+  },
+  "entry": {
+    "newEntry": "新建条目",
+    "editEntry": "编辑条目",
+    "title": "标题",
+    "username": "用户名",
+    "password": "密码",
+    "url": "网址",
+    "notes": "备注",
+    "show": "显示",
+    "hide": "隐藏",
+    "copy": "复制",
+    "save": "保存",
+    "saving": "保存中...",
+    "delete": "删除",
+    "deleteConfirm": "确定要删除这个条目吗？",
+    "requiredFields": "标题、用户名和密码为必填项",
+    "created": "创建时间",
+    "updated": "更新时间",
+    "back": "← 返回",
+    "placeholders": {
+      "title": "例如 GitHub",
+      "username": "例如 user@example.com",
+      "password": "输入密码",
+      "url": "例如 https://github.com",
+      "notes": "可选备注"
+    }
+  },
+  "settings": {
+    "title": "设置",
+    "back": "← 返回",
+    "changePassword": "修改主密码",
+    "currentPassword": "当前密码",
+    "newPassword": "新密码",
+    "confirmPassword": "确认新密码",
+    "changePasswordBtn": "修改密码",
+    "changing": "修改中...",
+    "passwordChanged": "主密码修改成功",
+    "incorrectCurrentPassword": "当前密码错误",
+    "passwordMinLength": "新密码至少需要8个字符",
+    "passwordMismatch": "两次密码不一致",
+    "cloudSync": "云同步",
+    "syncStatus": "状态",
+    "configured": "已配置",
+    "notConfigured": "未配置",
+    "lastSynced": "上次同步",
+    "clearSyncConfig": "清除同步配置",
+    "appearance": "外观",
+    "darkMode": "深色模式",
+    "language": "语言",
+    "languageLabel": "语言"
+  },
+  "quickPanel": {
+    "searchPlaceholder": "搜索条目...",
+    "noResults": "未找到匹配条目",
+    "fillUsername": "填充用户名",
+    "fillPassword": "填充密码"
+  },
+  "common": {
+    "confirm": "确定",
+    "cancel": "取消"
+  }
+}

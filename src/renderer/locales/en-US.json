@@ -1,0 +1,91 @@
+{
+  "app": {
+    "title": "Password Manager",
+    "loading": "Loading...",
+    "error": "Error",
+    "connecting": "Connecting to vault..."
+  },
+  "unlock": {
+    "title": "Password Manager",
+    "enterPassword": "Enter your master password",
+    "createPassword": "Create a master password",
+    "passwordPlaceholder": "Master password",
+    "confirmPlaceholder": "Confirm master password",
+    "unlock": "Unlock",
+    "createVault": "Create Vault",
+    "working": "Working...",
+    "passwordMinLength": "Master password must be at least 8 characters",
+    "passwordMismatch": "Passwords do not match",
+    "incorrectPassword": "Incorrect master password"
+  },
+  "vault": {
+    "title": "Vault",
+    "searchPlaceholder": "Search entries...",
+    "noEntries": "No entries yet. Add your first password!",
+    "noResults": "No entries found",
+    "addEntry": "+ Add Entry",
+    "settings": "Settings",
+    "lock": "Lock"
+  },
+  "entry": {
+    "newEntry": "New Entry",
+    "editEntry": "Edit Entry",
+    "title": "Title",
+    "username": "Username",
+    "password": "Password",
+    "url": "URL",
+    "notes": "Notes",
+    "show": "Show",
+    "hide": "Hide",
+    "copy": "Copy",
+    "save": "Save",
+    "saving": "Saving...",
+    "delete": "Delete",
+    "deleteConfirm": "Are you sure you want to delete this entry?",
+    "requiredFields": "Title, username, and password are required",
+    "created": "Created",
+    "updated": "Updated",
+    "back": "← Back",
+    "placeholders": {
+      "title": "e.g., GitHub",
+      "username": "e.g., user@example.com",
+      "password": "Enter password",
+      "url": "e.g., https://github.com",
+      "notes": "Optional notes"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "back": "← Back",
+    "changePassword": "Change Master Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm New Password",
+    "changePasswordBtn": "Change Password",
+    "changing": "Changing...",
+    "passwordChanged": "Master password changed successfully",
+    "incorrectCurrentPassword": "Incorrect current master password",
+    "passwordMinLength": "New password must be at least 8 characters",
+    "passwordMismatch": "New passwords do not match",
+    "cloudSync": "Cloud Sync",
+    "syncStatus": "Status",
+    "configured": "Configured",
+    "notConfigured": "Not configured",
+    "lastSynced": "Last synced",
+    "clearSyncConfig": "Clear Sync Configuration",
+    "appearance": "Appearance",
+    "darkMode": "Dark Mode",
+    "language": "Language",
+    "languageLabel": "Language"
+  },
+  "quickPanel": {
+    "searchPlaceholder": "Search entries...",
+    "noResults": "No matching entries",
+    "fillUsername": "Fill username",
+    "fillPassword": "Fill password"
+  },
+  "common": {
+    "confirm": "OK",
+    "cancel": "Cancel"
+  }
+}
